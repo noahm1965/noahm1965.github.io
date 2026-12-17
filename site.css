@@ -1,0 +1,99 @@
+/* Custom styles that sit on top of Bootstrap.
+   Colors come from competition weight plates: red, blue, yellow, green, white. */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --ink: #16243a;
+  --ink-soft: #4b5a6e;
+  --steel: #8b97a5;
+  --mat: #e9edf2;
+  --red: #c8202f;
+  --blue: #1557b0;
+  --yellow: #f2b70f;
+  --green: #23824b;
+
+  --bs-body-font-family: "Archivo", "Segoe UI", Arial, sans-serif;
+  --bs-body-font-size: 1.0625rem;
+  --bs-body-line-height: 1.6;
+  --bs-body-color: var(--ink);
+  --bs-link-color-rgb: 21, 87, 176;
+  --bs-link-hover-color-rgb: 14, 60, 124;
+}
+
+h1, h2, h3 { color: var(--ink); text-wrap: balance; }
+h1, h2 { font-weight: 800; font-stretch: 118%; letter-spacing: -0.02em; line-height: 1.08; }
+h1 { font-size: clamp(2.3rem, 5.6vw, 4.2rem); }
+h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p, li { max-width: 68ch; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+/* Navigation */
+.site-nav { background: var(--ink); }
+.site-nav .navbar-brand { font-weight: 800; font-stretch: 112%; }
+.site-nav .nav-link { color: #d5dde7; }
+.site-nav .nav-link:hover { color: #fff; }
+.site-nav .nav-link.active { color: #fff; box-shadow: inset 0 -3px 0 var(--yellow); }
+
+/* Buttons */
+.btn-plate {
+  --bs-btn-color: #fff; --bs-btn-bg: var(--blue);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #0e3c7c;
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: #0e3c7c;
+  --bs-btn-font-weight: 600; --bs-btn-padding-x: 1.4rem; --bs-btn-padding-y: .7rem;
+}
+
+.btn-second { --bs-btn-padding-x: 1.4rem; --bs-btn-padding-y: .7rem; --bs-btn-font-weight: 600; }
+
+/* Hero barbell */
+.hero { padding: clamp(2.5rem, 7vw, 5.5rem) 0 0; overflow: hidden; }
+.hero .lead { font-size: 1.3rem; font-weight: 400; color: var(--ink-soft); max-width: 46ch; }
+.barbell { display: block; width: 100%; height: clamp(170px, 27vw, 330px); margin-top: 2.5rem; }
+.barbell .plate { animation: load .55s cubic-bezier(.2,.8,.3,1) backwards; }
+.barbell .p2 { animation-delay: .18s; }
+.barbell .p3 { animation-delay: .36s; }
+.barbell .p4 { animation-delay: .54s; }
+.barbell .p5 { animation-delay: .72s; }
+.barbell .collar { animation-delay: .9s; }
+@keyframes load { from { transform: translateX(900px); } }
+@media (prefers-reduced-motion: reduce) { .barbell .plate { animation: none; } }
+
+/* Sections */
+.band { padding: clamp(3rem, 7vw, 5.5rem) 0; }
+.band-mat { background: var(--mat); }
+.band-ink { background: var(--ink); color: #dfe6ee; }
+.band-ink h2 { color: #fff; }
+.page-head { padding: clamp(2.5rem, 6vw, 4.5rem) 0 1.5rem; }
+.page-head p { font-size: 1.2rem; color: var(--ink-soft); }
+
+/* Training week */
+.week { list-style: none; padding: 0; margin: 0; }
+.week li { display: grid; grid-template-columns: 5rem 1fr; max-width: none; padding: .8rem 0; border-bottom: 1px solid #cfd7e0; }
+.week li:last-child { border-bottom: 0; }
+.week span { color: var(--ink-soft); }
+
+/* Progress bars */
+.gain { margin-bottom: 1.5rem; }
+.gain-label { display: flex; justify-content: space-between; font-weight: 600; }
+.gain-track { background: #fff; height: 26px; border-radius: 3px; }
+.gain-fill { height: 100%; border-radius: 3px; background: var(--blue); }
+
+/* Résumé */
+.cv-section { padding: 2rem 0; border-top: 3px solid var(--ink); }
+.cv-item + .cv-item { margin-top: 2rem; }
+.cv-date, .cv-place { color: var(--ink-soft); }
+.cv-item ul, .cv-list { padding-left: 1.15rem; margin-bottom: 0; }
+
+.site-footer { background: var(--ink); color: #c4ceda; padding: 2rem 0; }
+.site-footer a { color: #fff; }
+
+@media print { .site-nav, .site-footer { display: none; } .cv-section { break-inside: avoid; } }
+
+/* Bootstrap's wide column gaps stick out past the edge on phones. This trims them. */
+main { overflow-x: clip; }

@@ -6,11 +6,11 @@ font-family: Verdana, Geneva, Tahoma, sans-serif;
 .intro,
 .lifts,
 .media {
-    max-width: 800px;
+    max-width: 1120px;
     margin: 0 auto;
     padding: 20px;
 }
 h1 {color:maroon;}
 h2 {color:saddlebrown;}
-img {max-width: 100%}
+img {max-width: 100%; width: 500px; display: block;}
 a {margin-right: 15px;}

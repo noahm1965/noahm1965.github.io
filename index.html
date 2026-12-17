@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noah Mortenson | Strength and exercise science</title>
+  <meta name="description" content="Noah Mortenson studies exercise science at BYU and lifts six days a week.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-md navbar-dark site-nav">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">Noah Mortenson</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="training.html">Training</a></li>
+          <li class="nav-item"><a class="nav-link" href="resume.html">Résumé</a></li>
+          <li class="nav-item"><a class="nav-link" href="strength-check.html">Strength check</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>I study strength, then I go train it.</h1>
+        <p class="lead mt-4">I'm Noah, an exercise science student at Brigham Young University. I lift six days a week and log my workouts.</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a class="btn btn-plate" href="strength-check.html">Check your strength</a>
+          <a class="btn btn-outline-dark btn-second" href="resume.html">Read my résumé</a>
+        </div>
+      </div>
+      <!-- Barbell drawn with SVG shapes. The plates slide on when the page loads. -->
+      <svg class="barbell" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A barbell loaded with red, blue, yellow, green and white plates">
+        <rect x="-600" y="141" width="1120" height="18" fill="#8b97a5"/>
+        <rect x="515" y="112" width="22" height="76" rx="4" fill="#5f6c7b"/>
+        <rect x="537" y="132" width="440" height="36" rx="4" fill="#a9b4c0"/>
+        <g class="plate p1"><rect x="540" y="8" width="88" height="284" rx="12" fill="#c8202f"/><rect x="556" y="8" width="8" height="284" fill="#a51823"/></g>
+        <g class="plate p2"><rect x="632" y="8" width="72" height="284" rx="12" fill="#1557b0"/><rect x="645" y="8" width="7" height="284" fill="#0f4390"/></g>
+        <g class="plate p3"><rect x="708" y="8" width="56" height="284" rx="12" fill="#f2b70f"/><rect x="719" y="8" width="6" height="284" fill="#d39c05"/></g>
+        <g class="plate p4"><rect x="768" y="8" width="42" height="284" rx="10" fill="#23824b"/><rect x="777" y="8" width="5" height="284" fill="#1a683b"/></g>
+        <g class="plate p5"><rect x="814" y="66" width="26" height="168" rx="7" fill="#fff" stroke="#8b97a5" stroke-width="2"/></g>
+        <g class="plate collar"><rect x="844" y="116" width="34" height="68" rx="5" fill="#5f6c7b"/></g>
+      </svg>
+    </section>
+
+    <section class="band band-mat mt-5">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-5">
+            <h2>From ski coach to exercise science</h2>
+          </div>
+          <div class="col-lg-7">
+            <p>I grew up in Missoula, Montana, where I raced Nordic skis and helped coach a youth team that won a club state championship. After high school I spent two years in Ghana as a volunteer for my church, teaching and training other volunteers.</p>
+            <p>Lifting got me hooked on the question of why some training works. That's what I study now. My long-term goal is to run a practice that puts physical therapy and strength training under one roof.</p>
+            <p class="mb-0"><a href="training.html">See how I train</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div class="row g-5 align-items-center">
+          <div class="col-lg-7">
+            <h2>What's a good lat pulldown?</h2>
+            <p class="mt-3">Most lifters can tell you what counts as a good bench press. Ask about a lat pulldown or a hack squat and you get a shrug.</p>
+            <p>I built a tool, with help from AI, that answers it. Pick a lift, enter your set, and see where you stand among lifters your size, from beginner to elite.</p>
+          </div>
+          <div class="col-lg-5 text-lg-end">
+            <a class="btn btn-plate" href="strength-check.html">Open the strength check</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+      <span>Noah Mortenson, Provo, Utah</span>
+      <a href="https://github.com/noahm1965">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

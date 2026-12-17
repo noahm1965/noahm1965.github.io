@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strength check | Noah Mortenson</title>
+  <meta name="description" content="Enter a lift and see whether you are beginner, novice, intermediate, advanced or elite for your bodyweight.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face {
+      font-family: "Archivo";
+      src: url("fonts/archivo.woff2") format("woff2");
+      font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+    }
+    :root {
+      --ink: #16243a; --soft: #4b5a6e; --steel: #8b97a5; --mat: #e9edf2; --line: #c3ccd6;
+      --white: #ffffff; --green: #23824b; --yellow: #f2b70f; --blue: #1557b0; --red: #c8202f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--mat); color: var(--ink); font: 1.0625rem/1.55 "Archivo", "Segoe UI", Arial, sans-serif; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+    h1, h2 { font-weight: 800; font-stretch: 118%; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 .6rem; }
+    h2 { font-size: 1.5rem; margin: 0 0 1rem; }
+
+    .top { background: var(--ink); }
+    .top .wrap { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding-top: .85rem; padding-bottom: .85rem; }
+    .top a { color: #fff; text-decoration: none; }
+    .top a:hover { text-decoration: underline; }
+    .top a:first-child { font-weight: 800; font-stretch: 112%; margin-right: auto; }
+    .intro { padding: 2.5rem 0 1.75rem; }
+    .intro p { margin: 0; font-size: 1.15rem; color: var(--soft); max-width: 62ch; }
+
+    .tool { display: grid; grid-template-columns: 340px 1fr; background: #fff; border-radius: 10px; overflow: hidden; }
+    form { padding: 1.75rem; border-right: 1px solid var(--line); }
+    label, legend { display: block; font-weight: 650; padding: 0; margin-bottom: .4rem; }
+    .field { margin: 0 0 1.35rem; border: 0; padding: 0; min-width: 0; }
+    select, input[type=number] { width: 100%; font: inherit; color: inherit; background: #fff; padding: .65rem .75rem; border: 1.5px solid var(--steel); border-radius: 6px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .classes { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; }
+    .classes label { margin: 0; font-weight: 600; }
+    .classes input { position: absolute; opacity: 0; }
+    .classes span { display: block; text-align: center; padding: .55rem 0; border: 1.5px solid var(--steel); border-radius: 6px; cursor: pointer; }
+    .classes input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .classes input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .hint { font-size: .92rem; color: var(--soft); margin: .4rem 0 0; }
+    button { font: inherit; font-weight: 650; cursor: pointer; border-radius: 6px; padding: .7rem 1.1rem; border: 0; background: var(--blue); color: #fff; }
+    button:hover { background: #0e3c7c; }
+    button:disabled { background: #d4dbe3; color: var(--soft); cursor: default; }
+    button.plain { background: none; color: var(--blue); padding: .4rem; text-decoration: underline; font-weight: 500; }
+    form button { width: 100%; }
+
+    .result { padding: 1.75rem; min-width: 0; }
+    .level { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 850; font-stretch: 122%; letter-spacing: -.03em; line-height: 1; margin: 0 0 .7rem; }
+    .detail { margin: 0 0 .3rem; max-width: 54ch; min-height: 3.1em; }
+
+    /* Each level you reach loads one plate onto the bar. */
+    .bar { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin: 1.5rem 0 0; }
+    .bar::before { content: ""; position: absolute; left: 0; right: 0; top: 72px; height: 16px; background: var(--steel); border-radius: 0 4px 4px 0; }
+    .slot { position: relative; text-align: center; min-width: 0; }
+    .plate { height: 160px; margin: 0 auto; border-radius: 8px; border: 2px dashed var(--steel); background: #fff; }
+    .slot:nth-child(1) .plate { width: 34%; } .slot:nth-child(2) .plate { width: 42%; }
+    .slot:nth-child(3) .plate { width: 52%; } .slot:nth-child(4) .plate { width: 62%; }
+    .slot:nth-child(5) .plate { width: 74%; }
+    .on .plate { border-style: solid; border-color: transparent; animation: drop .35s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: calc(var(--i) * 70ms); }
+    .slot.on:nth-child(1) .plate { background: #fff; border-color: var(--ink); } .slot.on:nth-child(2) .plate { background: var(--green); }
+    .slot.on:nth-child(3) .plate { background: var(--yellow); } .slot.on:nth-child(4) .plate { background: var(--blue); }
+    .slot.on:nth-child(5) .plate { background: var(--red); }
+    @keyframes drop { from { transform: translateX(60px); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .on .plate { animation: none; } }
+    .slot b { display: block; margin-top: .6rem; font-size: .95rem; font-stretch: 85%; font-weight: 650; }
+    .slot small { font-size: .95rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+    .noah { margin: 1.4rem 0 0; padding: .9rem 1rem; background: var(--mat); border-radius: 6px; }
+
+    .card { margin: 2.5rem 0; }
+    .tablebox { overflow-x: auto; background: #fff; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+    tr:last-child td { border-bottom: 0; }
+    .meter { display: flex; gap: 3px; }
+    .meter i { width: 12px; height: 26px; border-radius: 3px; border: 1.5px solid var(--line); }
+    .meter i.f1 { background: #fff; border-color: var(--ink); } .meter i.f2 { background: var(--green); border-color: var(--green); }
+    .meter i.f3 { background: var(--yellow); border-color: var(--yellow); } .meter i.f4 { background: var(--blue); border-color: var(--blue); }
+    .meter i.f5 { background: var(--red); border-color: var(--red); }
+    .takeaway { margin: 0 0 1rem; max-width: 64ch; }
+
+    .about { padding: 0 0 3rem; }
+    .about p { max-width: 70ch; margin: 0 0 .8rem; }
+
+    @media (max-width: 820px) {
+      .tool { grid-template-columns: minmax(0, 1fr); }
+      form { border-right: 0; border-bottom: 1px solid var(--line); }
+      form, .result { padding: 1.25rem; }
+      .slot b { font-size: .8rem; font-stretch: 68%; } .slot small { font-size: .85rem; }
+      .top a:first-child { width: 100%; }
+      th, td { padding: .7rem .45rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top" aria-label="Site">
+    <div class="wrap">
+      <a href="index.html">Noah Mortenson</a>
+      <a href="training.html">Training</a>
+      <a href="resume.html">Résumé</a>
+      <a href="scratch.html">My lifting page</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="intro">
+      <h1>How strong is that, really?</h1>
+      <p>Enter a set you've done. Every level you reach loads another plate on the bar.</p>
+    </header>
+
+    <section class="tool" aria-label="Strength check">
+      <form id="form">
+        <div class="field">
+          <label for="lift">Lift</label>
+          <select id="lift"></select>
+        </div>
+        <fieldset class="field">
+          <legend>Your bodyweight (lb)</legend>
+          <div class="classes" id="classes"></div>
+          <p class="hint">Pick the closest one.</p>
+        </fieldset>
+        <div class="field">
+          <div class="pair">
+            <div><label for="weight">Weight (lb)</label><input id="weight" type="number" min="1" max="1500" step="any" inputmode="decimal"></div>
+            <div><label for="reps">Reps</label><input id="reps" type="number" min="1" max="12" step="1" inputmode="numeric"></div>
+          </div>
+          <p class="hint" id="hint"></p>
+        </div>
+        <button type="submit" id="save">Add to my lifts</button>
+      </form>
+
+      <div class="result">
+        <div aria-live="polite">
+          <p class="level" id="level"></p>
+          <p class="detail" id="detail"></p>
+        </div>
+        <div class="bar" id="bar"></div>
+        <p class="noah" id="noah" hidden></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>My lifts</h2>
+      <p class="takeaway" id="takeaway"></p>
+      <div class="tablebox" id="tablebox" hidden>
+        <table>
+          <thead><tr><th>Lift</th><th>Best set</th><th>Level</th><th><span style="position:absolute;clip-path:inset(50%)">Remove</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="about">
+      <h2>Where the numbers come from</h2>
+      <p>The benchmarks are men's one-rep max standards from <a href="https://strengthlevel.com/strength-standards">Strength Level</a>, read in December 2026. They come from lifts that users of that site entered themselves. Beginner means stronger than about 5% of those lifters, novice 20%, intermediate 50%, advanced 80% and elite 95%.</p>
+      <p>A one-rep max is the most you can lift once. For sets of 2 to 12, this page estimates it with the Epley formula: weight × (1 + reps ÷ 30). The estimate gets rougher as reps go up.</p>
+      <p>Machines differ between gyms, so treat machine results as a ballpark. Don't test a true max without a spotter or safety bars.</p>
+    </section>
+  </main>
+
+  <script>
+    // ---------------------------------------------------------------
+    // EDIT ME: Noah's own best sets. Add a line for each lift you want
+    // visitors to compare against. Use the short names from LIFTS below.
+    //   example:  pulldown: { weight: 200, reps: 5 },
+    // ---------------------------------------------------------------
+    const NOAH = {
+      bench: { weight: 315, reps: 2 },
+    };
+
+    const LEVELS = ["Beginner", "Novice", "Intermediate", "Advanced", "Elite"];
+    const PERCENT = [5, 20, 50, 80, 95];
+    const CLASSES = [140, 160, 180, 200, 220];
+
+    // One row per bodyweight class (140, 160, 180, 200, 220 lb).
+    // Each row: beginner, novice, intermediate, advanced, elite (one-rep max, lb).
+    const LIFTS = {
+      bench:     { name: "Bench press", group: "Push", data: [[89,125,170,221,276],[108,148,196,250,308],[127,169,220,277,339],[144,189,243,303,367],[161,208,265,327,394]] },
+      dbbench:   { name: "Dumbbell bench press", group: "Push", each: true, data: [[30,48,70,97,127],[37,56,80,109,140],[43,64,89,119,152],[49,71,98,129,163],[55,78,106,139,174]] },
+      incline:   { name: "Incline dumbbell bench press", group: "Push", each: true, data: [[34,49,68,90,114],[42,58,79,102,127],[49,66,88,113,139],[55,74,97,123,151],[62,82,106,133,161]] },
+      chest:     { name: "Machine chest press", group: "Push", machine: true, data: [[64,106,162,230,306],[76,122,182,253,332],[88,137,200,274,356],[99,151,216,294,378],[110,164,232,312,399]] },
+      dbpress:   { name: "Dumbbell shoulder press", group: "Push", each: true, data: [[23,37,54,75,99],[29,44,63,85,110],[34,50,71,94,120],[39,57,78,103,130],[44,63,85,111,139]] },
+      mpress:    { name: "Machine shoulder press", group: "Push", machine: true, data: [[43,80,131,195,268],[55,96,152,221,298],[67,112,172,244,325],[79,127,190,266,350],[90,142,208,287,374]] },
+      lateral:   { name: "Dumbbell lateral raise", group: "Push", each: true, data: [[8,17,30,47,66],[10,20,34,51,72],[12,22,37,55,76],[13,25,40,59,81],[15,27,43,63,85]] },
+      pushdown:  { name: "Tricep pushdown", group: "Push", machine: true, data: [[34,62,101,148,203],[42,72,114,164,221],[49,82,126,179,238],[56,91,137,192,254],[63,100,148,205,268]] },
+      pulldown:  { name: "Lat pulldown", group: "Pull", machine: true, data: [[83,117,158,206,257],[95,131,174,224,278],[106,143,189,241,296],[116,156,203,257,314],[126,167,216,271,330]] },
+      row:       { name: "Seated cable row", group: "Pull", machine: true, data: [[79,114,158,209,264],[93,131,177,231,289],[106,146,195,251,312],[119,161,212,271,333],[131,175,228,289,353]] },
+      sumo:      { name: "Sumo deadlift", group: "Pull", data: [[172,235,313,401,496],[201,270,353,446,546],[230,303,390,488,592],[257,334,425,527,635],[283,363,458,564,675]] },
+      squat:     { name: "Barbell squat", group: "Legs", data: [[119,168,229,300,376],[145,199,265,340,421],[169,228,298,377,462],[193,255,329,413,501],[216,281,359,446,538]] },
+      hack:      { name: "Hack squat", group: "Legs", machine: true, data: [[100,174,273,394,531],[122,202,309,437,580],[143,230,342,477,626],[164,256,374,514,668],[184,280,403,548,708]] },
+      legpress:  { name: "Sled leg press", group: "Legs", machine: true, data: [[171,272,404,561,735],[209,320,462,629,812],[246,366,516,692,884],[282,409,567,751,950],[316,450,615,806,1012]] },
+      extension: { name: "Leg extension", group: "Legs", machine: true, data: [[84,132,196,271,355],[96,148,214,293,379],[107,162,231,313,402],[118,175,247,331,423],[128,188,262,348,442]] },
+    };
+
+    // ---------- Math ----------
+    const oneRepMax = (weight, reps) => reps === 1 ? weight : weight * (1 + reps / 30);
+    const standards = (lift, bw) => LIFTS[lift].data[CLASSES.indexOf(bw)];
+    // How many levels has this one-rep max reached? 0 to 5.
+    const levelOf = (lift, bw, max) => standards(lift, bw).filter(s => max >= s).length;
+    // Like levelOf, but counts partway progress, so two "Advanced" lifts can be ranked.
+    function score(lift, bw, max) {
+      const s = standards(lift, bw), n = levelOf(lift, bw, max);
+      if (n === 5) return 5 + (max - s[4]) / s[4];
+      const low = n ? s[n - 1] : 0;
+      return n + (max - low) / (s[n] - low);
+    }
+    const levelName = n => n ? LEVELS[n - 1] : "Just starting";
+    const lb = x => Math.round(x).toLocaleString("en-US") + " lb";
+    const setText = s => `${s.weight} lb × ${s.reps}`;
+
+    // ---------- Page setup ----------
+    const $ = id => document.getElementById(id);
+    for (const group of ["Push", "Pull", "Legs"]) {
+      const og = document.createElement("optgroup");
+      og.label = group;
+      for (const [key, l] of Object.entries(LIFTS)) if (l.group === group) og.append(new Option(l.name, key));
+      $("lift").append(og);
+    }
+    $("classes").innerHTML = CLASSES.map(c =>
+      `<label><input type="radio" name="bw" value="${c}"${c === 180 ? " checked" : ""}><span>${c}</span></label>`).join("");
+    $("bar").innerHTML = LEVELS.map((n, i) =>
+      `<div class="slot" style="--i:${i}"><div class="plate"></div><b>${n}</b><small></small></div>`).join("");
+    $("lift").value = "pulldown"; $("weight").value = 160; $("reps").value = 8;
+
+    // Saved lifts stay in this browser only.
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("strength-check")) || {}; } catch (e) {}
+    for (const k in saved) if (!LIFTS[k]) delete saved[k];
+    const store = () => { try { localStorage.setItem("strength-check", JSON.stringify(saved)); } catch (e) {} };
+
+    function read() {
+      const weight = parseFloat($("weight").value), reps = Number($("reps").value);
+      const ok = weight > 0 && weight <= 1500 && Number.isInteger(reps) && reps >= 1 && reps <= 12;
+      return { lift: $("lift").value, bw: Number(document.querySelector("[name=bw]:checked").value), weight, reps, ok };
+    }
+
+    function update() {
+      const e = read(), lift = LIFTS[e.lift], s = standards(e.lift, e.bw);
+      $("hint").textContent = lift.each ? "Enter the weight of one dumbbell."
+        : lift.machine ? "Enter the weight you loaded or set on the stack." : "Include the bar, usually 45 lb.";
+      const max = e.ok ? oneRepMax(e.weight, e.reps) : 0, n = e.ok ? levelOf(e.lift, e.bw, max) : 0;
+
+      [...$("bar").children].forEach((slot, i) => {
+        slot.classList.toggle("on", i < n);
+        slot.querySelector("small").textContent = lb(s[i]);
+      });
+      $("save").disabled = !e.ok;
+
+      if (!e.ok) {
+        $("level").textContent = "Enter your set";
+        $("detail").textContent = "Use a weight from 1 to 1,500 lb and 1 to 12 whole reps. Estimates aren't reliable above 12.";
+        $("noah").hidden = true;
+        return;
+      }
+      $("level").textContent = levelName(n);
+      const est = e.reps === 1 ? `Your max is ${lb(max)}` : `Your estimated max is ${lb(max)}`;
+      const rank = n ? `, stronger than about ${PERCENT[n - 1]}% of lifters your size` : "";
+      let next = " That's the top level.";
+      if (n < 5) {
+        const gap = Math.max(1, Math.ceil(s[n] - max));
+        next = ` Add ${gap} lb to your max to reach ${LEVELS[n].toLowerCase()}.`;
+      }
+      $("detail").textContent = est + rank + "." + next;
+
+      const mine = NOAH[e.lift];
+      $("noah").hidden = !mine;
+      if (mine) {
+        const d = max - oneRepMax(mine.weight, mine.reps);
+        $("noah").textContent = `Noah's best set here is ${setText(mine)}. ` +
+          (Math.abs(d) < 1 ? "You're even." : d > 0 ? `Your max is ${lb(d)} ahead of his.` : `Your max is ${lb(-d)} behind his.`);
+      }
+    }
+
+    function drawSaved() {
+      const list = Object.entries(saved).map(([k, v]) => {
+        const max = oneRepMax(v.weight, v.reps);
+        return { k, v, n: levelOf(k, v.bw, max), sc: score(k, v.bw, max) };
+      }).sort((a, b) => b.sc - a.sc);
+      $("tablebox").hidden = !list.length;
+      $("takeaway").textContent = !list.length ? "Add a few lifts to see your strongest and the one to work on."
+        : list.length === 1 ? "Add another lift to compare the two."
+        : `Your strongest lift is ${LIFTS[list[0].k].name.toLowerCase()}. The one with the most room to grow is ${LIFTS[list.at(-1).k].name.toLowerCase()}.`;
+      $("rows").innerHTML = list.map(({ k, v, n }) => `<tr><td>${LIFTS[k].name}</td><td>${v.weight}&nbsp;lb ×&nbsp;${v.reps}</td>
+        <td><div class="meter" aria-hidden="true">${LEVELS.map((_, i) => `<i class="${i < n ? "f" + (i + 1) : ""}"></i>`).join("")}</div>${levelName(n)}</td>
+        <td><button class="plain" type="button" data-k="${k}" aria-label="Remove ${LIFTS[k].name}">Remove</button></td></tr>`).join("");
+    }
+
+    $("form").addEventListener("input", update);
+    $("form").addEventListener("submit", ev => {
+      ev.preventDefault();
+      const e = read();
+      if (!e.ok) return;
+      saved[e.lift] = { bw: e.bw, weight: e.weight, reps: e.reps };
+      store(); drawSaved();
+    });
+    $("rows").addEventListener("click", ev => {
+      const k = ev.target.dataset.k;
+      if (k) { delete saved[k]; store(); drawSaved(); }
+    });
+    update(); drawSaved();
+  </script>
+</body>
+</html>

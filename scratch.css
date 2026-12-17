@@ -1,0 +1,16 @@
+body {
+background-color: bisque;
+color: black;
+font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+.intro,
+.lifts,
+.media {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+h1 {color:maroon;}
+h2 {color:saddlebrown;}
+img {max-width: 100%}
+a {margin-right: 15px;}
